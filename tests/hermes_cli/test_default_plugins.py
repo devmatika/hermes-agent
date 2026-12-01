@@ -275,3 +275,13 @@ def test_a_retry_that_removed_our_leftover_and_then_failed_stays_owed(tmp_path, 
     assert default_plugins.install_defaults(home, entries=entries)["owed"] == ["accent-picker"]
     assert attempts == ["accent-picker"] * 3, "a tree we removed was read as the user's removal"
 
+
+def test_default_plugins_can_be_turned_off_without_stopping_dependency_installs(tmp_path, monkeypatch):
+    from hermes_cli import default_plugins
+    from pm.install import lazy_installs_allowed
+
+    monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
+    assert default_plugins.fetch_policy(tmp_path) == "allowed"
+    monkeypatch.setenv("HERMES_DISABLE_DEFAULT_PLUGINS", "1")
+    assert default_plugins.fetch_policy(tmp_path) == "denied"
+    assert lazy_installs_allowed() is True

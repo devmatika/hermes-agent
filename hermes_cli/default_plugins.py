@@ -236,7 +236,10 @@ def fetch_policy(home: Path) -> str:
     ``"unreadable"`` for *home* (managed overlay applied). Nothing is fetched unless allowed, but an
     unreadable config keeps the home owed, so a repaired file is picked up. Read without binding the
     profile: a whole-profile bind at boot would freeze the launch environment before boot sets it up."""
-    if os.environ.get("HERMES_DISABLE_LAZY_INSTALLS", "").strip().lower() in ("1", "true", "yes"):
+    # Lisa: HERMES_DISABLE_DEFAULT_PLUGINS stops only these plugins (a user's profile holds just what its roles grant);
+    # HERMES_DISABLE_LAZY_INSTALLS would also stop Hermes from building its own dependency environment.
+    if any(os.environ.get(name, "").strip().lower() in ("1", "true", "yes")
+           for name in ("HERMES_DISABLE_LAZY_INSTALLS", "HERMES_DISABLE_DEFAULT_PLUGINS")):
         return "denied"
     from gateway.config_loader import read_yaml_layers
     try:
