@@ -1202,7 +1202,7 @@ class TestApiServerRunsNotifyAttended:
 
         seen = {}
 
-        def _fake_await(session_key, notify_cb, data, surface="gateway"):
+        def _fake_await(session_key, notify_cb, data, surface="gateway", identity=None):
             seen["session_key"] = session_key
             seen["data"] = data
             return {"resolved": True, "choice": "once", "reason": None, "notify_failed": False}
